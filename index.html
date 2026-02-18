@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientific Calculator</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; background-color: #1a1a1a; margin: 0; }
+        .calculator { background: #2d2d2d; padding: 25px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); width: 400px; }
+        .display-container { background: #1e1e1e; padding: 15px; border-radius: 6px; margin-bottom: 20px; text-align: right; }
+        #history { color: #888; font-size: 0.9rem; min-height: 1.2rem; margin-bottom: 5px; word-wrap: break-word; }
+        #display { color: #fff; font-size: 2rem; border: none; background: transparent; width: 100%; text-align: right; outline: none; }
+        .buttons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+        button { padding: 15px 5px; font-size: 1rem; cursor: pointer; border: none; border-radius: 4px; background: #3d3d3d; color: #fff; transition: 0.2s; }
+        button:hover { background: #4d4d4d; }
+        .operator { background: #3498db; }
+        .operator:hover { background: #2980b9; }
+        .scientific { background: #555; font-size: 0.9rem; }
+        .scientific:hover { background: #666; }
+        .equal { background: #2ecc71; grid-column: span 2; }
+        .equal:hover { background: #27ae60; }
+        .clear { background: #e74c3c; }
+        .clear:hover { background: #c0392b; }
+        .backspace { background: #f39c12; }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="display-container">
+            <div id="history"></div>
+            <input type="text" id="display" placeholder="0">
+        </div>
+        <div class="buttons">
+            <!-- Row 1 -->
+            <button class="scientific" onclick="appendFunc('Math.sin(')">sin</button>
+            <button class="scientific" onclick="appendFunc('Math.cos(')">cos</button>
+            <button class="scientific" onclick="appendFunc('Math.tan(')">tan</button>
+            <button class="scientific" onclick="appendToDisplay('(')">(</button>
+            <button class="scientific" onclick="appendToDisplay(')')">)</button>
+            
+            <!-- Row 2 -->
+            <button class="scientific" onclick="appendFunc('Math.log10(')">log</button>
+            <button class="scientific" onclick="appendFunc('Math.log(')">ln</button>
+            <button class="scientific" onclick="appendFunc('Math.sqrt(')">√</button>
+            <button class="scientific" onclick="appendToDisplay('**')">xʸ</button>
+            <button class="clear" onclick="clearDisplay()">C</button>
+
+            <!-- Row 3 -->
+            <button onclick="appendToDisplay('7')">7</button>
+            <button onclick="appendToDisplay('8')">8</button>
+            <button onclick="appendToDisplay('9')">9</button>
+            <button class="backspace" onclick="backspace()">DEL</button>
+            <button class="operator" onclick="appendToDisplay('/')">/</button>
+
+            <!-- Row 4 -->
+            <button onclick="appendToDisplay('4')">4</button>
+            <button onclick="appendToDisplay('5')">5</button>
+            <button onclick="appendToDisplay('6')">6</button>
+            <button class="scientific" onclick="appendToDisplay('Math.PI')">π</button>
+            <button class="operator" onclick="appendToDisplay('*')">×</button>
+
+            <!-- Row 5 -->
+            <button onclick="appendToDisplay('1')">1</button>
+            <button onclick="appendToDisplay('2')">2</button>
+            <button onclick="appendToDisplay('3')">3</button>
+            <button class="scientific" onclick="appendToDisplay('Math.E')">e</button>
+            <button class="operator" onclick="appendToDisplay('-')">-</button>
+
+            <!-- Row 6 -->
+            <button onclick="appendToDisplay('0')">0</button>
+            <button onclick="appendToDisplay('.')">.</button>
+            <button class="equal" onclick="calculate()">=</button>
+            <button class="operator" onclick="appendToDisplay('+')">+</button>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+        const historyDiv = document.getElementById('history');
+
+        function appendToDisplay(value) {
+            display.value += value;
+        }
+
+        function appendFunc(func) {
+            display.value += func;
+        }
+
+        function clearDisplay() {
+            display.value = '';
+            historyDiv.innerText = '';
+        }
+
+        function backspace() {
+            display.value = display.value.slice(0, -1);
+        }
+
+        function calculate() {
+            try {
+                const expression = display.value;
+                if (!expression) return;
+                
+                // Show expression in history
+                historyDiv.innerText = expression + " =";
+                
+                // Evaluate
+                const result = eval(expression);
+                display.value = result;
+            } catch (error) {
+                display.value = 'Error';
+            }
+        }
+
+        // Add keyboard support
+        document.addEventListener('keydown', (event) => {
+            const key = event.key;
+            const allowedKeys = '0123456789+-*/.()';
+
+            if (allowedKeys.includes(key)) {
+                appendToDisplay(key);
+            } else if (key === 'Enter') {
+                event.preventDefault();
+                calculate();
+            } else if (key === 'Backspace') {
+                backspace();
+            } else if (key === 'Escape') {
+                clearDisplay();
+            }
+        });
+    </script>
+</body>
+</html>
